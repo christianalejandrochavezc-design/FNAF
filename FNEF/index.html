@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Investigación</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    overflow:hidden;
+    background:black;
+}
+
+/* MENÚ */
+#menu{
+    position:absolute;
+    width:100%;
+    height:100vh;
+    background:black;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    z-index:100;
+}
+
+#menu h1{
+    font-size:50px;
+    margin-bottom:30px;
+    text-shadow:0 0 20px red;
+}
+
+button{
+    width:220px;
+    padding:15px;
+    margin:10px;
+    border:none;
+    border-radius:10px;
+    font-size:20px;
+    cursor:pointer;
+}
+
+/* EXTERIOR */
+#game{
+    display:none;
+    width:100%;
+    height:100vh;
+    position:relative;
+
+    background-image:url("img/exterior.png");
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+
+/* SALÓN */
+#salon{
+    display:none;
+    width:100%;
+    height:100vh;
+    position:relative;
+
+    background-image:url("img/salon_principal.png");
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+
+/* PISTAS */
+.pista{
+    width:120px;
+    height:120px;
+
+    background:rgba(0,0,0,0.6);
+    color:white;
+
+    position:absolute;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    border:2px solid white;
+    cursor:pointer;
+}
+
+#pista1{
+    left:20%;
+    top:40%;
+}
+
+#pista2{
+    left:50%;
+    top:30%;
+}
+
+#pista3{
+    left:75%;
+    top:55%;
+}
+
+/* SALIDA (🔥 AGREGADO) */
+#salida{
+    width:100px;
+    height:100px;
+
+    position:absolute;
+    right:120px;
+    bottom:120px;
+
+    background:rgba(255,165,0,0.6);
+    border:2px solid white;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    color:white;
+    font-weight:bold;
+}
+
+/* FINAL */
+#finalScene{
+    display:none;
+    width:100%;
+    height:100vh;
+    background:black;
+    position:relative;
+}
+
+#springbonnie{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+}
+
+#frase{
+    position:absolute;
+    bottom:50px;
+    left:50%;
+    transform:translateX(-50%);
+    color:white;
+    font-size:32px;
+    text-align:center;
+}
+
+/* CREDITOS */
+#creditos{
+    display:none;
+    width:100%;
+    height:100vh;
+    background:black;
+    color:white;
+    overflow:hidden;
+    position:relative;
+}
+
+#textoCreditos{
+    position:absolute;
+    width:100%;
+    text-align:center;
+    top:100%;
+    animation:subir 25s linear forwards;
+}
+
+@keyframes subir{
+    from{ top:100%; }
+    to{ top:-120%; }
+}
+
+/* RECEPCIÓN */
+#recepcion{
+    display:none;
+    width:100%;
+    height:100vh;
+    background:#111;
+    color:white;
+    position:relative;
+}
+
+#recepcion h2{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+}
+
+/* JUGADOR */
+#player{
+    width:180px;
+
+    height:180px;
+
+    position:absolute;
+
+    left:100px;
+
+    top:300px;
+
+    background-image:url("img/jugador.png");
+
+    background-size:contain;
+
+    background-repeat:no-repeat;
+
+    background-position:center;
+
+    background-color:transparent;
+
+    z-index:999;
+}
+
+/* PUERTA */
+#door{
+    width:120px;
+    height:180px;
+
+    position:absolute;
+    left:50%;
+    top:40%;
+    transform:translate(-50%,-50%);
+
+    background-image:url("img/");
+    background-size:contain;
+    background-repeat:no-repeat;
+    background-position:center;
+}
+
+/* MENSAJE */
+#mensaje{
+    display:none;
+
+    position:absolute;
+    bottom:30px;
+    left:50%;
+    transform:translateX(-50%);
+
+    background:rgba(0,0,0,0.8);
+    color:white;
+
+    padding:10px 20px;
+    border-radius:10px;
+}
+
+/* INFO */
+#info{
+    position:absolute;
+    top:10px;
+    left:10px;
+
+    background:rgba(0,0,0,0.6);
+    color:white;
+
+    padding:10px;
+    border-radius:10px;
+}
+#controles{
+    position:fixed;
+    bottom:20px;
+    left:20px;
+    z-index:9999;
+}
+
+#controles button{
+    width:60px;
+    height:60px;
+    margin:5px;
+    font-size:24px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- MÚSICA -->
+<audio id="menuMusic" loop>
+    <source src="sounds/menu.mpeg" type="audio/mpeg">
+</audio>
+
+<audio id="salonMusic" loop>
+    <source src="sounds/salon.mpeg" type="audio/mpeg">
+</audio>
+
+<audio id="finalMusic">
+    <source src="sounds/final.mpeg" type="audio/mpeg">
+</audio>
+
+<audio id="sbMusic">
+    <source src="sounds/springbonnie.mpeg" type="audio/mpeg">
+</audio>
+
+<!-- MENÚ -->
+<div id="menu">
+    <h1>LA INVESTIGACIÓN</h1>
+
+    <button onclick="iniciarJuego()">
+        INICIAR
+    </button>
+
+    <button onclick="mostrarCreditos()">
+        CRÉDITOS
+    </button>
+    <button onclick="document.getElementById('menuMusic').play()">
+PROBAR MUSICA
+    </button>
+</div>
+
+<!-- EXTERIOR -->
+<div id="game">
+
+    <div id="info">
+        WASD o Flechas | E para entrar
+    </div>
+
+    <div id="door"></div>
+
+    <div id="mensaje">
+        Presiona E para entrar
+    </div>
+
+    <!-- JUGADOR AQUÍ -->
+    <div id="player"></div>
+
+</div>
+
+<!-- SALÓN -->
+<div id="salon">
+
+    <div id="info">
+        Investiga la pizzeria, acercate a las pistas y picale oh acercate a ellas y pica E
+    </div>
+
+    <div id="pista1" class="pista">
+        ESCENARIO
+    </div>
+
+    <div id="pista2" class="pista">
+        CARTEL
+    </div>
+
+    <div id="pista3" class="pista">
+        CAJA
+    </div>
+
+    <div id="salida">
+        SALIDA
+    </div>
+
+</div>
+
+<!-- FINAL -->
+<div id="finalScene">
+
+    <img src="img/springbonnie.png" id="springbonnie">
+
+    <div id="frase"></div>
+
+</div>
+
+<!-- CRÉDITOS -->
+<div id="creditos">
+
+    <div id="textoCreditos">
+
+        <h1>Gracias por jugar, este juego solo es una prueba de que tan dificil es hacer un juego sin usar una aplicacion con modelos realistas</h1>
+
+        <br>
+
+        <p>La Investigación</p>
+
+        <br>
+
+        <p>Desarrollado por</p>
+
+        <p> AleKnow</p>
+
+        <br>
+
+        <p>Juego de prueba</p>
+
+        <p>Este juego tiene como objetivo ver que tanto se puede logra hacer en un simple html, No es lo mejor espero lo hayas disfrutado minimo un poco, tiene errores Fallos en la musica etc por que solo es de prueba
+Quizás este sea un juego pequeño, pero para mí significa mucho más que eso. Es una prueba de que cualquier proyecto puede hacerse realidad cuando no dejas de intentarlo.
+
+Si este juego logró entretenerte, sorprenderte o simplemente hacerte pasar un buen rato, entonces todo el esfuerzo valió la pena.
+
+Gracias por llegar hasta el final.
+
+Y recuerda... toda gran aventura comenzó siendo una simple idea.
+
+        </p>
+
+        <br>
+
+        <p>Gracias nuevamente por jugarlo Y este jueego tuvo una duracion de desarrollo de 4 horas
+            Si llegaste hasta aquí, gracias de corazón por darle una oportunidad a este pequeño juego.
+
+No soy un estudio grande ni un equipo de desarrolladores. Solo soy una persona con muchas ideas, ganas de crear y el sueño de hacer videojuegos.
+
+Este juego fue hecho en 2D, con esfuerzo, paciencia y muchas horas de aprendizaje. Puede que no sea perfecto, pero cada nivel, cada detalle y cada línea de código fueron creados con dedicación.
+
+Espero que durante tu aventura hayas disfrutado al menos una parte de lo que yo disfruté al desarrollarlo.
+
+Gracias por apoyar a los desarrolladores independientes y por formar parte de este pequeño proyecto.
+
+Esto no es un adiós, es solo el comienzo.
+        
+        </p>
+
+    </div>
+
+</div>
+<!-- CONTROLES CELULAR -->
+<div id="controles">
+
+    <button id="up">↑</button>
+
+    <div>
+        <button id="left">←</button>
+        <button id="down">↓</button>
+        <button id="right">→</button>
+    </div>
+
+    <button id="accion">E</button>
+
+</div>
+
+</body>
+
+</body>
+<script>
+
+window.addEventListener("DOMContentLoaded", () => {
+
+const menu = document.getElementById("menu");
+const game = document.getElementById("game");
+const salon = document.getElementById("salon");
+
+const player = document.getElementById("player");
+const door = document.getElementById("door");
+const mensaje = document.getElementById("mensaje");
+
+const menuMusic = document.getElementById("menuMusic");
+const salonMusic = document.getElementById("salonMusic");
+const finalMusic = document.getElementById("finalMusic");
+
+const finalScene = document.getElementById("finalScene");
+const frase = document.getElementById("frase");
+const creditos = document.getElementById("creditos");
+
+const p1 = document.getElementById("pista1");
+const p2 = document.getElementById("pista2");
+const p3 = document.getElementById("pista3");
+const salida = document.getElementById("salida");
+
+let pistasEncontradas = 0;
+
+let pista1Encontrada = false;
+let pista2Encontrada = false;
+let pista3Encontrada = false;
+
+let pistaCercana = null;
+
+let x = 100;
+let y = 300;
+
+const speed = 4;
+const keys = {};
+
+if(salida){
+    salida.style.display = "none";
+}
+
+window.iniciarJuego = function(){
+
+    menu.style.display = "none";
+    game.style.display = "block";
+
+    menuMusic.pause();
+};
+
+window.mostrarCreditos = function(){
+
+    alert(`La Investigación
+
+Desarrollado por Ale`);
+
+};
+
+document.addEventListener("keydown",(e)=>{
+
+    keys[e.key.toLowerCase()] = true;
+
+    // Entrar al salón
+    if(
+        e.key.toLowerCase() === "e" &&
+        game.style.display === "block" &&
+        mensaje.style.display === "block"
+    ){
+
+        game.style.display = "none";
+        salon.style.display = "block";
+
+        player.style.left = "100px";
+        player.style.top = "300px";
+
+        salon.appendChild(player);
+
+        salonMusic.play().catch(()=>{});
+    }
+
+    // Investigar pistas
+    if(
+        e.key.toLowerCase() === "e" &&
+        salon.style.display === "block" &&
+        pistaCercana !== null
+    ){
+        investigar(pistaCercana);
+    }
+
+});
+
+document.addEventListener("keyup",(e)=>{
+
+    keys[e.key.toLowerCase()] = false;
+
+});
+// CONTROLES CELULAR
+
+document.getElementById("up").ontouchstart = () => keys["w"] = true;
+document.getElementById("up").ontouchend = () => keys["w"] = false;
+
+document.getElementById("down").ontouchstart = () => keys["s"] = true;
+document.getElementById("down").ontouchend = () => keys["s"] = false;
+
+document.getElementById("left").ontouchstart = () => keys["a"] = true;
+document.getElementById("left").ontouchend = () => keys["a"] = false;
+
+document.getElementById("right").ontouchstart = () => keys["d"] = true;
+document.getElementById("right").ontouchend = () => keys["d"] = false;
+
+document.getElementById("accion").onclick = () => {
+
+    // Entrar al salón
+    if(
+        game.style.display === "block" &&
+        mensaje.style.display === "block"
+    ){
+
+        game.style.display = "none";
+        salon.style.display = "block";
+
+        player.style.left = "100px";
+        player.style.top = "300px";
+
+        salon.appendChild(player);
+
+        salonMusic.play().catch(()=>{});
+    }
+
+    // Investigar pista
+    if(pistaCercana !== null){
+        investigar(pistaCercana);
+    }
+};
+
+function moverJugador(){
+
+    if(!player) return;
+
+    if(keys["w"] || keys["arrowup"]) y -= speed;
+    if(keys["s"] || keys["arrowdown"]) y += speed;
+    if(keys["a"] || keys["arrowleft"]) x -= speed;
+    if(keys["d"] || keys["arrowright"]) x += speed;
+
+    const maxX = window.innerWidth - 100;
+    const maxY = window.innerHeight - 100;
+
+    if(x < 0) x = 0;
+    if(y < 0) y = 0;
+    if(x > maxX) x = maxX;
+    if(y > maxY) y = maxY;
+
+    player.style.left = x + "px";
+    player.style.top = y + "px";
+
+    const playerRect = player.getBoundingClientRect();
+
+    // PUERTA
+    if(game.style.display === "block"){
+
+        const doorRect = door.getBoundingClientRect();
+
+        const cerca =
+            Math.abs(playerRect.left - doorRect.left) < 100 &&
+            Math.abs(playerRect.top - doorRect.top) < 120;
+
+        if(cerca){
+            mensaje.innerHTML = "Presiona E para entrar";
+            mensaje.style.display = "block";
+        }else{
+            mensaje.style.display = "none";
+        }
+    }
+
+    // PISTAS
+    if(salon.style.display === "block"){
+
+        let cercaPista = false;
+        pistaCercana = null;
+
+        [p1,p2,p3].forEach((pista,index)=>{
+
+            if(!pista) return;
+
+            const pistaRect = pista.getBoundingClientRect();
+
+            const cerca =
+                Math.abs(playerRect.left - pistaRect.left) < 120 &&
+                Math.abs(playerRect.top - pistaRect.top) < 120;
+
+            if(cerca){
+
+                mensaje.innerHTML =
+                "Presiona E para investigar";
+
+                mensaje.style.display = "block";
+
+                cercaPista = true;
+
+                pistaCercana = index + 1;
+            }
+
+        });
+
+        if(!cercaPista){
+            mensaje.style.display = "none";
+        }
+    }
+
+    requestAnimationFrame(moverJugador);
+}
+
+function investigar(numero){
+
+    if(numero === 1 && pista1Encontrada) return;
+    if(numero === 2 && pista2Encontrada) return;
+    if(numero === 3 && pista3Encontrada) return;
+
+    if(numero === 1) pista1Encontrada = true;
+    if(numero === 2) pista2Encontrada = true;
+    if(numero === 3) pista3Encontrada = true;
+
+    pistasEncontradas++;
+
+    alert(
+        "Pista encontrada " +
+        pistasEncontradas +
+        "/3"
+    );
+
+    if(pistasEncontradas >= 3){
+
+        alert("Objetivo actualizado:\nVe a la SALIDA");
+
+        salida.style.display = "block";
+    }
+}
+
+function iniciarFinal(){
+
+    salon.style.display = "none";
+
+    finalScene.style.display = "block";
+
+    salonMusic.pause();
+
+    finalMusic.play();
+
+    const frases = [
+        "Pensaste que estabas solo no es cierto?...",
+        "Te observé desde que entraste...",
+        "No debiste entrar...",
+        "Y ahora...",
+        "Eres mio",
+        "Y sabesss es perfcto",
+        "Primero mate a tu hermano",
+        "Ahora te matare a ti ",
+        "Acaso no es perfecto ? JJAJAJAJAJA",
+        "Me encanta tu cara de miedo",
+        "Ahora sufriraaasss....",
+        "La simetriaa.....",
+        "Hasta Nunca Mike Smith.",
+    ];
+
+    let i = 0;
+
+    const intervalo = setInterval(()=>{
+
+        frase.innerText = frases[i];
+
+        i++;
+
+        if(i >= frases.length){
+
+            clearInterval(intervalo);
+
+            setTimeout(()=>{
+
+                finalScene.style.display = "none";
+                creditos.style.display = "block";
+
+            },4000);
+
+        }
+
+    },3000);
+
+}
+
+if(salida){
+
+    salida.addEventListener("click",()=>{
+
+        if(pistasEncontradas >= 3){
+
+            iniciarFinal();
+
+        }
+
+    });
+
+}
+
+moverJugador();
+
+});
+
+</script>
+
+</body>
+</html>
